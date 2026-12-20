@@ -8,9 +8,7 @@ Pure read-only Agent Skill that audits Terraform, OpenTofu, Bicep, CDK, Pulumi, 
 
 > **Blinded A/B vs. plain `gpt-6.3-astra`** ([11 repos incl. 3 unseen AWS/GCP/Azure OSS repos](#blinded-ab-benchmark-gpt-63-astra)): **8W / 3T / 0L** (DeepSeek judge) · **100% `must_avoid`** · **150/150 valid citations** · **42% faster** · **43% fewer output tokens**
 
-<!-- After publishing to GitHub and first `npx skills add` install, uncomment:
 [![skills.sh](https://skills.sh/b/vincvan/defend-and-log)](https://skills.sh/vincvan/defend-and-log)
--->
 
 ## Why This Exists
 
