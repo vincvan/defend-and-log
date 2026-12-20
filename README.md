@@ -4,11 +4,11 @@ Pure read-only Agent Skill that audits Terraform, OpenTofu, Bicep, CDK, Pulumi, 
 
 ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 ![Pure Read-Only: Zero Scripts](https://img.shields.io/badge/tools-Read%20%7C%20Grep%20%7C%20Glob-brightgreen.svg)
-![Version: v0.4.2](https://img.shields.io/badge/version-v0.4.2-informational.svg)
+![Version: v0.4.3](https://img.shields.io/badge/version-v0.4.3-informational.svg)
 
 > **Blinded A/B vs. plain `gpt-6.3-astra`** ([11 repos incl. 3 unseen AWS/GCP/Azure OSS repos](#blinded-ab-benchmark-gpt-63-astra)): **8W / 3T / 0L** (DeepSeek judge) · **100% `must_avoid`** · **150/150 valid citations** · **42% faster** · **43% fewer output tokens**
 
-[![skills.sh](https://skills.sh/b/vincvan/defend-and-log)](https://skills.sh/vincvan/defend-and-log)
+[![skills.sh](https://img.shields.io/badge/skills.sh-Gen%20%7C%20Socket%20%7C%20Snyk%20Pass-brightgreen.svg)](https://www.skills.sh/vincvan/defend-and-log/defend-and-log)
 
 ## Why This Exists
 
@@ -69,7 +69,7 @@ npx skills add vincvan/defend-and-log
 Pinned copy-mode install (note: Git tags are mutable if force-pushed; use `@<40-char-commit-sha>` for strict immutability):
 
 ```bash
-npx skills add vincvan/defend-and-log@v0.4.2 --copy
+npx skills add vincvan/defend-and-log@v0.4.3 --copy
 ```
 
 <details>
@@ -148,7 +148,7 @@ Token estimates use a `chars / 4` heuristic (not an exact model tokenizer). Tier
 | Tier 3: `references/app-logging.md` | Backend code detected | 117 lines / 742 words / 6,122 chars | ~1,530 |
 | Tier 3: `references/aws.md` | AWS detected | 184 lines / 1,287 words / 11,162 chars | ~2,790 |
 | Tier 3: `references/azure.md` | Azure detected | 116 lines / 830 words / 7,350 chars | ~1,838 |
-| Tier 3: `references/cloudflare.md` | Cloudflare IaC / Wrangler detected | 109 lines / 642 words / 5,524 chars | ~1,381 |
+| Tier 3: `references/cloudflare.md` | Cloudflare IaC / Wrangler detected | 109 lines / 643 words / 5,553 chars | ~1,388 |
 | Tier 3: `references/gcp.md` | GCP detected | 128 lines / 1,294 words / 11,052 chars | ~2,763 |
 | Tier 3: `references/kubernetes.md` | Kubernetes / Helm / collector detected | 99 lines / 614 words / 5,453 chars | ~1,363 |
 

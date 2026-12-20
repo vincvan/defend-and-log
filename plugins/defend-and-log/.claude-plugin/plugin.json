@@ -1,0 +1,25 @@
+{
+  "name": "defend-and-log",
+  "version": "0.4.3",
+  "description": "Pure read-only audit skill for off-by-default cloud audit logs, native defense gaps, and log spend across GCP, AWS, Azure, Cloudflare, and Kubernetes.",
+  "author": {
+    "name": "vincvan"
+  },
+  "homepage": "https://github.com/vincvan/defend-and-log",
+  "repository": "https://github.com/vincvan/defend-and-log",
+  "license": "Apache-2.0",
+  "keywords": [
+    "cloud-security",
+    "logging",
+    "observability",
+    "terraform",
+    "opentofu",
+    "bicep",
+    "gcp",
+    "aws",
+    "azure",
+    "cloudflare",
+    "kubernetes"
+  ],
+  "skills": "./skills/"
+}

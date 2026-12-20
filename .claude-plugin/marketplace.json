@@ -9,12 +9,8 @@
     {
       "name": "defend-and-log",
       "description": "Audits IaC and backend application code for off-by-default cloud audit logs, defense gaps, and log-cost traps across GCP, AWS, and Azure",
-      "version": "0.4.2",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./skills/defend-and-log"
-      ]
+      "version": "0.4.3",
+      "source": "./plugins/defend-and-log"
     }
   ]
 }

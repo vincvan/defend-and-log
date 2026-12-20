@@ -4,6 +4,16 @@ All notable changes to `defend-and-log` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.3] - 2026-12-20
+
+### Added
+- **Self-contained Claude Directory plugin bundle (`plugins/defend-and-log/`):** Added `.claude-plugin/plugin.json`, a clean 512x512 square PNG icon (`.claude-plugin/icon.png`), `README.md`, `LICENSE`, and a byte-for-byte synced copy of `skills/defend-and-log/` so Claude Directory submissions pass all manifest and restricted-file checks without touching root `evals/` or `.github/`.
+
+### Changed
+- **Root `.claude-plugin/marketplace.json`:** Updated the plugin entry to point to `./plugins/defend-and-log` instead of `./` with inline `skills`/`strict: false`.
+- **Cloudflare token placeholder (`references/cloudflare.md`):** Replaced `$CLOUDFLARE_API_TOKEN` with `YOUR_CLOUDFLARE_API_TOKEN` to satisfy strict plugin directory secret-reading checks.
+- **README `skills.sh` badge (`README.md`):** Replaced the broken `skills.sh/b/...` SVG URL with a working Shields.io badge linking directly to `https://www.skills.sh/vincvan/defend-and-log/defend-and-log`, and updated the `cloudflare.md` Context Bill row.
+
 ## [0.4.2] - 2026-12-20
 
 ### Added

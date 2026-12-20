@@ -73,7 +73,7 @@ class TestSkillSpecAndTrust(unittest.TestCase):
         self.assertLessEqual(len(fm["description"]), 450)
         self.assertGreater(len(fm["description"]), 40)
         self.assertEqual(fm["license"], "Apache-2.0")
-        self.assertIn('version: "0.4.2"', fm["metadata"])
+        self.assertIn('version: "0.4.3"', fm["metadata"])
         self.assertEqual(fm["allowed-tools"], "Read Grep Glob")
 
         line_count = len(text.splitlines())
@@ -160,14 +160,20 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
     def test_manifests_valid_and_synced(self) -> None:
         claude_mp = json.loads((REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
         self.assertIn("$schema", claude_mp)
-        self.assertEqual(claude_mp["plugins"][0]["version"], "0.4.2")
-        self.assertEqual(claude_mp["plugins"][0]["source"], "./")
-        self.assertFalse(claude_mp["plugins"][0]["strict"])
-        for rel in claude_mp["plugins"][0]["skills"]:
-            self.assertTrue((REPO_ROOT / rel / "SKILL.md").is_file())
+        self.assertEqual(claude_mp["plugins"][0]["version"], "0.4.3")
+        self.assertEqual(claude_mp["plugins"][0]["source"], "./plugins/defend-and-log")
+        self.assertNotIn("strict", claude_mp["plugins"][0])
+        self.assertNotIn("skills", claude_mp["plugins"][0])
+
+        plugin_dir = REPO_ROOT / "plugins" / "defend-and-log"
+        claude_plugin = json.loads((plugin_dir / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(claude_plugin["name"], "defend-and-log")
+        self.assertEqual(claude_plugin["version"], "0.4.3")
+        self.assertEqual(claude_plugin["license"], "Apache-2.0")
+        self.assertIn("skills", claude_plugin)
 
         cursor_plugin = json.loads((REPO_ROOT / ".cursor-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(cursor_plugin["version"], "0.4.2")
+        self.assertEqual(cursor_plugin["version"], "0.4.3")
         self.assertEqual(cursor_plugin["license"], "Apache-2.0")
 
         cursor_mp = json.loads((REPO_ROOT / ".cursor-plugin" / "marketplace.json").read_text(encoding="utf-8"))
@@ -175,8 +181,60 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
         self.assertNotIn("skills", cursor_mp["plugins"][0])
 
         gemini = json.loads((REPO_ROOT / "gemini-extension.json").read_text(encoding="utf-8"))
-        self.assertEqual(gemini["version"], "0.4.2")
+        self.assertEqual(gemini["version"], "0.4.3")
         self.assertNotIn("skills", gemini)
+
+    def test_claude_directory_plugin_bundle_clean_and_synced(self) -> None:
+        plugin_dir = REPO_ROOT / "plugins" / "defend-and-log"
+        plugin_skill_dir = plugin_dir / "skills" / "defend-and-log"
+        self.assertTrue(plugin_skill_dir.is_dir())
+
+        src_files = {
+            p.relative_to(SKILL_DIR): p.read_bytes()
+            for p in SKILL_DIR.rglob("*")
+            if p.is_file()
+        }
+        dst_files = {
+            p.relative_to(plugin_skill_dir): p.read_bytes()
+            for p in plugin_skill_dir.rglob("*")
+            if p.is_file()
+        }
+        self.assertEqual(set(src_files.keys()), set(dst_files.keys()))
+        for rel, src_bytes in src_files.items():
+            self.assertEqual(src_bytes, dst_files[rel], f"Plugin bundle out of sync: {rel}")
+
+        self.assertEqual((REPO_ROOT / "LICENSE").read_bytes(), (plugin_dir / "LICENSE").read_bytes())
+
+        non_image_bytes = 0
+        for p in plugin_dir.rglob("*"):
+            if p.is_dir():
+                self.assertNotEqual(p.name, "node_modules")
+                continue
+            self.assertTrue(
+                p.suffix in {".md", ".json", ".png"} or p.name == "LICENSE",
+                f"Disallowed file in Claude plugin bundle: {p.relative_to(plugin_dir)}",
+            )
+            if p.suffix == ".png":
+                continue
+            raw = p.read_bytes()
+            non_image_bytes += len(raw)
+            text = raw.decode("utf-8")
+            self.assertNotIn("\x00", text)
+            self.assertFalse(text.startswith("#!"), f"Shebang found in {p}")
+            self.assertNotIn("$CLOUDFLARE_API_TOKEN", text, f"Env token placeholder found in {p}")
+        self.assertLess(non_image_bytes, 500 * 1024)
+
+        icon_path = plugin_dir / ".claude-plugin" / "icon.png"
+        self.assertTrue(icon_path.is_file(), "Missing .claude-plugin/icon.png")
+        icon_bytes = icon_path.read_bytes()
+        self.assertLess(len(icon_bytes), 2 * 1024 * 1024)
+        self.assertEqual(icon_bytes[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(icon_bytes[12:16], b"IHDR")
+        width = int.from_bytes(icon_bytes[16:20], "big")
+        height = int.from_bytes(icon_bytes[20:24], "big")
+        self.assertEqual(width, height, f"Icon must be square, got {width}x{height}")
+        self.assertGreaterEqual(width, 512)
+        self.assertLessEqual(width, 2048)
 
     def test_no_personal_email_or_env_files(self) -> None:
         consumer_email_re = re.compile(
@@ -197,7 +255,7 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
 
     def test_eval_rubric_integrity(self) -> None:
         evals = json.loads(EVALS_JSON.read_text(encoding="utf-8"))
-        self.assertEqual(evals["version"], "0.4.2")
+        self.assertEqual(evals["version"], "0.4.3")
         self.assertGreaterEqual(len(evals["fixture_evals"]), 9)
         for case in evals["fixture_evals"]:
             self.assertTrue((FIXTURES_DIR / case["fixture"]).is_dir(), f"Missing fixture: {case['fixture']}")
