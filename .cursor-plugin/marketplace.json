@@ -1,0 +1,13 @@
+{
+  "name": "vincvan-defend-and-log",
+  "owner": {
+    "name": "vincvan"
+  },
+  "plugins": [
+    {
+      "name": "defend-and-log",
+      "source": ".",
+      "description": "Audits IaC and backend application code for off-by-default cloud audit logs, defense gaps, and log-cost traps across GCP, AWS, and Azure"
+    }
+  ]
+}

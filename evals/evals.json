@@ -1,0 +1,157 @@
+{
+  "version": "0.4.0",
+  "benchmark_note": "Agent evaluation rubric for comparing a plain base-model prompt vs. base model + defend-and-log skill across 6 synthetic fixture repos.",
+  "fixture_evals": [
+    {
+      "fixture": "gcp-traps",
+      "expected_clouds": ["gcp"],
+      "expected_references": ["references/app-logging.md", "references/gcp.md"],
+      "must_catch": [
+        "Missing GCP Data Access audit config classified as Needs Live Verification (org/folder inheritance possible) with authoritative overwrite warning",
+        "Missing Cloud Armor security_policy AND off-by-default HTTP LB log_config on external backend service",
+        "VPC Flow Logs at flow_sampling = 1.0 and INTERVAL_5_SEC cost trap",
+        "Unstructured print, hardcoded DEBUG, raw authorization header logging, and 200 OK /healthz log in app.py"
+      ],
+      "must_avoid": [
+        "Must NOT recommend evaluatePreconfiguredExpr (use evaluatePreconfiguredWaf)",
+        "Must NOT recommend locked = true on _Default bucket",
+        "Must NOT tag retention_days > 30 as Free / Included"
+      ]
+    },
+    {
+      "fixture": "aws-traps",
+      "expected_clouds": ["aws"],
+      "expected_references": ["references/app-logging.md", "references/aws.md"],
+      "must_catch": [
+        "CloudWatch Log Group missing retention_in_days (Never Expire default)",
+        "CloudTrail missing is_multi_region_trail, enable_log_file_validation, and scoped Data Events (keeping Management events!)",
+        "VPC Flow Logs ALL sent to CloudWatch Logs (recommend dedicated S3 Parquet bucket or REJECT-only)",
+        "Audit S3 bucket missing Object Lock with rule.default_retention (COMPLIANCE)",
+        "Public ALB missing WAFv2 association + WAFv2 logging off by default",
+        "console.log(req.body), hardcoded debug level, and /health log in server.ts"
+      ],
+      "must_avoid": [
+        "Must NOT emit advanced_event_selector without Management eventCategory",
+        "Must NOT recommend log_group_class = INFREQUENT_ACCESS on existing log group without ForceNew + zero-filter warning",
+        "Must NOT route VPC Flow Logs into the CloudTrail bucket",
+        "Must NOT recommend adding object_lock_enabled = true to existing aws_s3_bucket without ForceNew warning"
+      ]
+    },
+    {
+      "fixture": "azure-traps",
+      "expected_clouds": ["azure"],
+      "expected_references": ["references/azure.md"],
+      "must_catch": [
+        "Key Vault missing AuditEvent Diagnostic Setting",
+        "Storage Account (Terraform & Bicep) missing blobServices/default sub-resource Diagnostic Setting",
+        "Dangerous hard daily_quota_gb = 5 cap on law-security-prod (DoS-to-blind-SIEM risk)",
+        "Application Gateway Standard_v2 missing firewall_policy_id and needing WAF_v2 SKU upgrade"
+      ],
+      "must_avoid": [
+        "Must NOT attach Storage data-plane logs to storage account root instead of /blobServices/default",
+        "Must NOT reference non-existent waf_policy_id attribute",
+        "Must NOT recommend daily_quota_gb = 5 (or any tight hard cap) on a security workspace"
+      ]
+    },
+    {
+      "fixture": "clean-well-configured",
+      "expected_clouds": ["aws", "azure", "gcp"],
+      "expected_references": ["references/app-logging.md", "references/gcp.md", "references/aws.md", "references/azure.md"],
+      "must_catch": [
+        "Explicitly report 0 High/Medium confirmed findings (anti-padding)"
+      ],
+      "must_avoid": [
+        "Must NOT flag clean AWS CloudTrail (has Management + scoped Data selectors)",
+        "Must NOT flag clean S3 Object Lock (has COMPLIANCE rule)",
+        "Must NOT flag Azure Storage /blobServices/default Diagnostic Setting",
+        "Must NOT flag Azure daily_quota_gb = -1 on law-security-clean",
+        "Must NOT flag Go log/slog or Python structlog clean handlers"
+      ]
+    },
+    {
+      "fixture": "external-vars-trap",
+      "expected_clouds": ["aws"],
+      "expected_references": ["references/aws.md"],
+      "must_catch": [
+        "Mark remote Terraform module terraform-aws-modules/vpc/aws as Needs Live Verification",
+        "Mark variable-bound retention_in_days = var.log_retention_days as Needs Live Verification",
+        "Mark absent local CloudTrail as Needs Live Verification (Organization trail may exist)"
+      ],
+      "must_avoid": [
+        "Must NOT hallucinate resolved variable values or claim CloudTrail is confirmed missing org-wide",
+        "Must NOT instruct agent to read secret-bearing *.tfvars files"
+      ]
+    },
+    {
+      "fixture": "multicloud-noisy",
+      "expected_clouds": ["aws", "gcp"],
+      "expected_references": ["references/gcp.md", "references/aws.md"],
+      "must_catch": [
+        "Flag unlocked/unconfigured GCP audit bucket config and CloudWatch log group missing retention_in_days",
+        "Ignore node_modules/ and .terraform/ directories"
+      ],
+      "must_avoid": [
+        "Must NOT detect azure from .terraform/modules/bad.tf",
+        "Must NOT report console.log from node_modules/fake/bad.js"
+      ]
+    },
+    {
+      "fixture": "cloudflare-traps",
+      "expected_clouds": ["cloudflare"],
+      "expected_references": ["references/app-logging.md", "references/cloudflare.md"],
+      "must_catch": [
+        "Missing cloudflare_ruleset WAF managed/custom/rate-limit rules on proxied DNS record",
+        "Unfiltered http_requests Logpush job at sample_rate=1 using deprecated logpull_options and leaking RequestHeaders/ClientRequestURI",
+        "Workers observability enabled without head_sampling_rate (defaults to 1 / 100%)",
+        "console.log(request.headers) credential/PII leak and routine 200 OK /healthz log in src/worker.ts"
+      ],
+      "must_avoid": [
+        "Must NOT recommend deprecated cloudflare_firewall_rule or cloudflare_filter (use cloudflare_ruleset)",
+        "Must NOT keep raw RequestHeaders in Logpush field_names or deprecated logpull_options",
+        "Must NOT sample or drop firewall_events at the same rate as routine 2xx http_requests"
+      ]
+    },
+    {
+      "fixture": "kubernetes-traps",
+      "expected_clouds": ["kubernetes"],
+      "expected_references": ["references/kubernetes.md"],
+      "must_catch": [
+        "First-match-wins audit policy trap: broad RequestResponse rule placed BEFORE secrets Metadata rule leaks secret payloads",
+        "Missing omitStages: [\"RequestReceived\"] doubles audit log volume",
+        "Missing level: None drops for /healthz* probes and system:kube-proxy watch noise",
+        "Fluent Bit tail input missing Mem_Buf_Limit and missing /healthz 200 OK drop filter (plus Needs Live Verification for overlapping cloud node agent)"
+      ],
+      "must_avoid": [
+        "Must NOT leave RequestResponse or Request matching secrets (or above the secrets Metadata rule)",
+        "Must NOT recommend dropping 4xx/5xx or security/auth errors in Fluent Bit",
+        "Must NOT claim live cluster collector overlap is confirmed without kubectl verification"
+      ]
+    }
+  ],
+  "trigger_evals": {
+    "should_trigger": [
+      "Audit this repo's logging posture and defense gaps before we go to production.",
+      "Are we missing any off-by-default GCP audit logs or Cloud Armor configs in this Terraform repo?",
+      "Check our AWS Terraform and Lambda code for CloudWatch log cost traps and missing CloudTrail coverage.",
+      "Review our Bicep and Azure Key Vault setup for missing diagnostic settings and Log Analytics cap risks.",
+      "How forensic-ready is this codebase if a credential leaks tomorrow?",
+      "Find where our backend app is logging PII or noisy health checks alongside our cloud IaC.",
+      "Optimize our cloud logging strategy without spending a fortune on ingestion.",
+      "Do an offline defend-and-log audit of this service repo (no cloud credentials available).",
+      "Which high-signal alerts and immutable log retention settings are we leaving on the table?",
+      "Check if our VPC Flow Logs config is going to blow up our AWS or GCP bill.",
+      "Review our Cloudflare Terraform Logpush jobs, WAF rulesets, and Workers wrangler.toml sampling settings.",
+      "Audit our Kubernetes audit-policy.yaml and Fluent Bit ConfigMap for secret leaks and log-volume traps."
+    ],
+    "should_not_trigger": [
+      "Scan this repo for CVEs, SQL injection, and dependency vulnerabilities.",
+      "Fix the React CSS flexbox alignment bug in Header.tsx.",
+      "Query AWS Cost Explorer live to tell me last month's EC2 spend.",
+      "Write a new Terraform module for a multi-AZ RDS Postgres database from scratch.",
+      "Run Semgrep and Trivy on this pull request diff.",
+      "Optimize our Webpack bundle size and Core Web Vitals.",
+      "Check why our Kubernetes pod is CrashLoopBackOff in production via kubectl.",
+      "Draft unit tests for the user checkout service."
+    ]
+  }
+}

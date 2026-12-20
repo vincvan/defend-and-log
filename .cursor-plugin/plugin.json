@@ -1,0 +1,21 @@
+{
+  "name": "defend-and-log",
+  "displayName": "Defend & Log",
+  "version": "0.4.0",
+  "description": "Zero-credentials, read-only cloud defense, audit logging, and log-cost optimization skill for GCP, AWS, and Azure repos",
+  "author": {
+    "name": "vincvan"
+  },
+  "keywords": [
+    "cloud-security",
+    "logging",
+    "observability",
+    "terraform",
+    "bicep",
+    "gcp",
+    "aws",
+    "azure",
+    "finops"
+  ],
+  "license": "Apache-2.0"
+}

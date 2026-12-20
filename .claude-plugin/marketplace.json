@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "vincvan-defend-and-log",
+  "description": "Zero-credentials, read-only cloud defense, audit logging, and log-cost optimization skill for GCP, AWS, and Azure repos",
+  "owner": {
+    "name": "vincvan"
+  },
+  "plugins": [
+    {
+      "name": "defend-and-log",
+      "description": "Audits IaC and backend application code for off-by-default cloud audit logs, defense gaps, and log-cost traps across GCP, AWS, and Azure",
+      "version": "0.4.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/defend-and-log"
+      ]
+    }
+  ]
+}

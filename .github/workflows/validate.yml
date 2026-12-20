@@ -1,0 +1,40 @@
+name: Validate Skill & Specs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run spec, manifest, privacy, and rubric checks
+        run: python3 -m unittest discover -s evals -v
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Validate agentskills.io specification (skills-ref)
+        run: uvx --from "git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref" skills-ref validate skills/defend-and-log
+
+  security-scan:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_SNYK_AGENT_SCAN == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Run Snyk Agent Scan (pin SNYK_AGENT_SCAN_VERSION when enabling)
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: uvx "snyk-agent-scan==${{ vars.SNYK_AGENT_SCAN_VERSION }}" scan ./skills --ci
