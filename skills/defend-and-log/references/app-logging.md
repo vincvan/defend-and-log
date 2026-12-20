@@ -16,6 +16,12 @@ Every backend service handling auth, tenant data, or webhooks should emit struct
 | `ratelimit.triggered` (HTTP 429) | Enumeration, scraping, DoS | `route`, `limit_key_hash`, `source_ip`, `count` |
 | `data.export.bulk` | Exfiltration detection | `actor_id`, `tenant_id`, `row_count`, `resource`, `request_id` |
 
+### Auth & Denial Logging Guardrails
+
+- **Pre-auth `401` attribution:** Auth middleware typically rejects `401` responses before request-scoped user/token context is populated. To emit a pseudonymous `token_hash` on `401`, safely hash the incoming `Authorization` bearer value inside the error handler (never log raw tokens).
+- **Closed `reason_code` enum:** Emit a bounded, closed enum for denial reasons (e.g., `auth_missing`, `auth_invalid`, `auth_expired`, `forbidden_scope`, `rate_limited`) — never pass raw exception messages or untrusted input (prevents PII leakage and metric cardinality spikes).
+- **Secondary framework handlers:** Inspect both custom domain exception handlers and framework HTTP exception handlers (e.g., Starlette/FastAPI `HTTPException`, Express error middleware) so `401`/`403`/`429` denials are not silently dropped.
+
 ## 2. Structured JSON Envelope (`Free / Included`)
 
 ```json

@@ -4,7 +4,7 @@ Pure read-only Agent Skill that audits Terraform, OpenTofu, Bicep, CDK, Pulumi, 
 
 ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 ![Pure Read-Only: Zero Scripts](https://img.shields.io/badge/tools-Read%20%7C%20Grep%20%7C%20Glob-brightgreen.svg)
-![Version: v0.4.0](https://img.shields.io/badge/version-v0.4.0-informational.svg)
+![Version: v0.4.1](https://img.shields.io/badge/version-v0.4.1-informational.svg)
 
 > **Blinded A/B vs. plain `gpt-6.3-astra`** ([11 repos incl. 3 unseen AWS/GCP/Azure OSS repos](#blinded-ab-benchmark-gpt-63-astra)): **8W / 3T / 0L** (DeepSeek judge) · **100% `must_avoid`** · **150/150 valid citations** · **42% faster** · **43% fewer output tokens**
 
@@ -71,7 +71,7 @@ npx skills add vincvan/defend-and-log
 Pinned copy-mode install (note: Git tags are mutable if force-pushed; use `@<40-char-commit-sha>` for strict immutability):
 
 ```bash
-npx skills add vincvan/defend-and-log@v0.4.0 --copy
+npx skills add vincvan/defend-and-log@v0.4.1 --copy
 ```
 
 <details>

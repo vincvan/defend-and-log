@@ -4,6 +4,15 @@ All notable changes to `defend-and-log` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-12-20
+
+### Added
+- **Read-only git freshness check (`SKILL.md`):** On harnesses with read-only local commands, check `git status -sb` / `git rev-parse --short HEAD` (never `fetch`/`pull`/`checkout`) and record the audited commit SHA and any behind-upstream note in the Executive Snapshot to avoid duplicate findings on stale checkouts.
+- **"Watch the watchers" & alert-loop guardrail (`SKILL.md`, `references/gcp.md`):** Check whether defensive/triage automation (budget circuit breakers, automated triage functions, log forwarders) has failure/error alerting routed to an out-of-band channel (never back into its triggering Pub/Sub topic or webhook). Note dual-emit logging and intentional dry-run `CRITICAL` lines when setting thresholds.
+- **Implicit-consumer identity rollout guardrail (`SKILL.md`, `references/gcp.md`):** Trace all implicit consumers before revoking shared or default service identities — including `google_cloudfunctions2_function.build_config.service_account`, Cloud Run resources with `ignore_changes = [template]`, and manually deployed services — and roll out in phases.
+- **GCP Log View filter-grammar & same-project sink rules (`references/gcp.md`):** Warn that `google_logging_log_view.filter` rejects `jsonPayload.*`/`textPayload` predicates (use a dedicated bucket + sink for narrow JSON event subsets) and clarify that same-project log-bucket sinks do not require `unique_writer_identity` or `roles/logging.bucketWriter`.
+- **Auth & denial logging guardrails (`references/app-logging.md`):** Document pre-auth `401` `token_hash` extraction inside the error handler, closed/bounded `reason_code` enums, and checking secondary framework exception handlers so `401`/`403`/`429` denials are not silently dropped.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

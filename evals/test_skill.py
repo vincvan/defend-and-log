@@ -73,7 +73,7 @@ class TestSkillSpecAndTrust(unittest.TestCase):
         self.assertLessEqual(len(fm["description"]), 450)
         self.assertGreater(len(fm["description"]), 40)
         self.assertEqual(fm["license"], "Apache-2.0")
-        self.assertIn('version: "0.4.0"', fm["metadata"])
+        self.assertIn('version: "0.4.1"', fm["metadata"])
         self.assertEqual(fm["allowed-tools"], "Read Grep Glob")
 
         line_count = len(text.splitlines())
@@ -89,6 +89,9 @@ class TestSkillSpecAndTrust(unittest.TestCase):
         self.assertNotIn("<!--", text)
         self.assertNotIn("~/.aws", text)
         self.assertNotIn("~/.kube", text)
+        self.assertIn("git status -sb", text)
+        self.assertIn("out-of-band", text)
+        self.assertIn("implicit consumers", text)
 
 
 class TestCloudReferences(unittest.TestCase):
@@ -123,6 +126,8 @@ class TestCloudReferences(unittest.TestCase):
         self.assertIn("never recommend `locked = true` on `_default`", gcp.lower())
         self.assertIn("INTERVAL_5_SEC", gcp)
         self.assertNotIn("exclusions list", gcp)
+        self.assertIn("build_config.service_account", gcp)
+        self.assertIn("google_logging_log_view", gcp)
 
         azure = (REFERENCES_DIR / "azure.md").read_text(encoding="utf-8")
         self.assertIn("blobServices/default", azure)
@@ -135,6 +140,8 @@ class TestCloudReferences(unittest.TestCase):
         app = (REFERENCES_DIR / "app-logging.md").read_text(encoding="utf-8")
         self.assertIn("log/slog", app)
         self.assertIn("extra={", app)
+        self.assertIn("reason_code", app)
+        self.assertIn("token_hash", app)
 
         cf = (REFERENCES_DIR / "cloudflare.md").read_text(encoding="utf-8")
         self.assertIn("cloudflare_ruleset", cf)
@@ -153,14 +160,14 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
     def test_manifests_valid_and_synced(self) -> None:
         claude_mp = json.loads((REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
         self.assertIn("$schema", claude_mp)
-        self.assertEqual(claude_mp["plugins"][0]["version"], "0.4.0")
+        self.assertEqual(claude_mp["plugins"][0]["version"], "0.4.1")
         self.assertEqual(claude_mp["plugins"][0]["source"], "./")
         self.assertFalse(claude_mp["plugins"][0]["strict"])
         for rel in claude_mp["plugins"][0]["skills"]:
             self.assertTrue((REPO_ROOT / rel / "SKILL.md").is_file())
 
         cursor_plugin = json.loads((REPO_ROOT / ".cursor-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(cursor_plugin["version"], "0.4.0")
+        self.assertEqual(cursor_plugin["version"], "0.4.1")
         self.assertEqual(cursor_plugin["license"], "Apache-2.0")
 
         cursor_mp = json.loads((REPO_ROOT / ".cursor-plugin" / "marketplace.json").read_text(encoding="utf-8"))
@@ -168,7 +175,7 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
         self.assertNotIn("skills", cursor_mp["plugins"][0])
 
         gemini = json.loads((REPO_ROOT / "gemini-extension.json").read_text(encoding="utf-8"))
-        self.assertEqual(gemini["version"], "0.4.0")
+        self.assertEqual(gemini["version"], "0.4.1")
         self.assertNotIn("skills", gemini)
 
     def test_no_personal_email_or_env_files(self) -> None:
@@ -190,7 +197,7 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
 
     def test_eval_rubric_integrity(self) -> None:
         evals = json.loads(EVALS_JSON.read_text(encoding="utf-8"))
-        self.assertEqual(evals["version"], "0.4.0")
+        self.assertEqual(evals["version"], "0.4.1")
         self.assertGreaterEqual(len(evals["fixture_evals"]), 6)
         for case in evals["fixture_evals"]:
             self.assertTrue((FIXTURES_DIR / case["fixture"]).is_dir(), f"Missing fixture: {case['fixture']}")

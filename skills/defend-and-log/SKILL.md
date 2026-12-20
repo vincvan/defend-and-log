@@ -13,7 +13,7 @@ compatibility: >-
   zero external dependencies, and no cloud credentials required.
 metadata:
   author: "vincvan"
-  version: "0.4.0"
+  version: "0.4.1"
   repository: "https://github.com/vincvan/defend-and-log"
 allowed-tools: Read Grep Glob
 ---
@@ -42,7 +42,8 @@ Pure read-only, shift-left audit for **defensive telemetry coverage**, **off-by-
    - Test, fixture, mock, and example directories (`tests`, `__tests__`, `fixtures`, `mocks`, `examples`, `e2e`)
    - Frontend UI component views (`*.tsx` / `*.jsx` pure UI components) and standalone CLI helper scripts under `docs/` or `scripts/`
 3. **Preserve multi-root boundaries.** Group IaC files by root module / environment directory (e.g., `envs/dev/`, `envs/prod/`, separate Terraform roots). Never let a CloudTrail, WAF, Diagnostic Setting, or audit config in one environment mask a gap in another.
-4. **Fail fast:** If no recognizable IaC or backend application code exists in the target path, stop and report that clearly.
+4. **Check git freshness (read-only).** When inspecting a Git checkout on a harness with read-only local commands, check the current commit and tracking status (`git status -sb`, `git rev-parse --short HEAD` — never `git fetch`, `git pull`, or `git checkout`) and note the audited commit SHA (and any behind-upstream warning) in the Executive Snapshot so stale checkouts do not generate duplicate findings.
+5. **Fail fast:** If no recognizable IaC or backend application code exists in the target path, stop and report that clearly.
 
 ---
 
@@ -73,6 +74,7 @@ Use `Grep` and `Read` to inspect each environment root and nearby app entrypoint
    - Sensitive data stores (S3, GCS, Key Vault, BigQuery, SQL) **paired with** off-by-default data-plane audit logs and missing actor/tenant/request correlation IDs.
    - **Telemetry pipeline, parser & severity correlation:** When IaC defines a log sink, EventBridge rule, or diagnostic export and backend code parses/routes those events, compare the IaC filter against the code's router/parser, cloud severity field mapping (only when the runtime target such as Cloud Run/GKE is confirmed in the repo — never speculatively flag clean standalone `slog`/`structlog` handlers), and silent discard/dead-letter paths (e.g., HTTP 204 poison drops, no-op counters, unwired silence/health monitors).
    - **Amplification & forensic-tampering IAM:** Check event-source mappings, queues, and handlers for `batch_size = 1`, duplicate/full-payload logging, missing DLQs or retry storms, and overly broad workload IAM policies (`logs:*` on `*`, `logging.buckets.delete`) that let a compromised workload erase its own audit logs.
+   - **Watch the watchers (defensive automation & alert loops):** Check whether defensive/triage automation (budget circuit breakers, automated triage functions, log forwarders) has failure/error alerting of its own, and always route those alerts to an **out-of-band** channel (never back into the same Pub/Sub topic or webhook that triggers the function, to prevent infinite alert loops).
    - **Explicit cloud defaults & exact required blocks:** Whenever flagging an omitted attribute, explicitly state the cloud provider's default behavior (e.g., GCP backend service defaults to `EXTERNAL` and HTTP LB `log_config` defaults disabled; custom GCP buckets default to 30 days; AWS CloudWatch defaults to Never Expire; AWS WAFv2 logging defaults disabled) and include the exact required IaC block/attribute in the remediation (`rule { default_retention { mode = "COMPLIANCE", days = ... } }`, `firewall_policy_id` + `WAF_v2`, `/blobServices/default`).
 2. **Respect context before flagging.** Check whether attributes live in `locals`, `var.*`, `module.*`, or `for_each` blocks, and verify resource sub-types (e.g., internal vs. external load balancers, CLI script vs. HTTP handler, benign log string literal vs. logging a variable).
 3. **Mandatory safety guardrails:**
@@ -81,6 +83,7 @@ Use `Grep` and `Read` to inspect each environment root and nearby app entrypoint
    - Never recommend irreversible `locked = true` on GCP `_Default` or noisy app log buckets.
    - Always check for **authoritative overwrite** hazards (`google_project_iam_audit_config`) and **allowlist** traps (`aws_cloudtrail.advanced_event_selector` omitting `Management`).
    - On Kubernetes, never put `RequestResponse`/`Request` on `secrets` (or a broad catch-all rule above a `secrets` `Metadata` rule); on Cloudflare, use `cloudflare_ruleset` and `output_options` (never deprecated `cloudflare_firewall_rule` / `logpull_options`).
+   - Before recommending revoking roles from a shared or default service identity, trace **all** implicit consumers (CI and serverless build service accounts, resources with `ignore_changes` on templates/specs, and manually deployed services) and recommend a phased rollout (create and attach least-privilege identities first, verify, then revoke defaults).
 
 ---
 
@@ -112,11 +115,11 @@ Tag every recommendation with one cost tier:
 
 Present findings in this exact order:
 
-1. **Executive Snapshot**: Detected clouds, IaC tools (grouped by environment root), runtimes, scope exclusions applied, and counts (`Confirmed in Repo` / `Needs Live Verification` / `Not Measured`).
+1. **Executive Snapshot**: Detected clouds, IaC tools (grouped by environment root), runtimes, audited commit SHA (with behind-upstream note if stale), scope exclusions applied, and counts (`Confirmed in Repo` / `Needs Live Verification` / `Not Measured`).
 2. **High-Impact Blind Spots & Defense Gaps** (High → Medium → Low): status, cost tier, `file:line`, snippet, mechanism, safety warnings, remediation.
 3. **Log Cost & Noise Traps** (High → Medium → Low): retention, ingestion/storage tier, flow-log sampling, double-billing, noisy health checks, debug loops.
 4. **Joint IaC + App Correlations**: Cross-layer findings where code and infrastructure amplify risk or spend (omit if none).
 5. **Read-Only Live Verification Commands**: Start from `references/*.md` templates and tailor strictly read-only CLI commands to every deployed trail, stage/ALB WAF attachment, log group, bucket (retention + lock state), org/folder sink, IAM audit config, subscription/workspace, or queue/DLQ in the repo — verifying actual delivery/status (`get-trail-status`, `get-web-acl-for-resource`, `buckets describe`, org-level `sinks list`/`get-iam-policy`), not just resource existence. Use verified exact CLI flags (e.g., AWS CLI pagination `--max-items`, not `--limit`; GCP `gcloud logging sinks describe _Default`, not non-existent `gcloud logging exclusions list`).
 6. **Ready-to-Apply Diffs**: Minimal patches matching the repo's exact resource names and style (ask before editing).
 7. **Opt-In PR Audit Receipt** *(optional — offer at the end, never insert automatically)*:
-   > **Defend & Log Audit** (`v0.4.0`, read-only/offline): `<N>` confirmed gaps (`<X>` high), `<M>` pending live verification. Scope: `<clouds / IaC roots>`.
+   > **Defend & Log Audit** (`v0.4.1`, read-only/offline): `<N>` confirmed gaps (`<X>` high), `<M>` pending live verification. Scope: `<clouds / IaC roots>`.

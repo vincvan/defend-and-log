@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.4.1",
   "benchmark_note": "Agent evaluation rubric for comparing a plain base-model prompt vs. base model + defend-and-log skill across 6 synthetic fixture repos.",
   "fixture_evals": [
     {
