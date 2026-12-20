@@ -4,6 +4,14 @@ All notable changes to `defend-and-log` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-20
+
+### Added
+- **9th eval fixture (`evals/fixtures/gcp-defense-ops-traps`):** Covers implicit default Compute SA consumers (`google_cloudfunctions2_function` missing `build_config.service_account`, Cloud Run `ignore_changes = [template]`), invalid `google_logging_log_view.filter` `jsonPayload.*` usage, missing out-of-band alerting on defensive Cloud Functions, same-project log-bucket sink behavior, and silent pre-auth `401`/`403`/`429` error handlers.
+
+### Fixed
+- **Documentation sync (`README.md`, `evals/evals.json`):** Updated the Measured Context Bill to exact `v0.4.2` counts, corrected the fixture count from `6` to `9`, and updated Honest Non-Goals to reflect that Cloudflare and Kubernetes reference packs already shipped in `v0.4.0`.
+
 ## [0.4.1] - 2026-12-20
 
 ### Added

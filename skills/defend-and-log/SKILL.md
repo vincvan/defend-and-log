@@ -13,7 +13,7 @@ compatibility: >-
   zero external dependencies, and no cloud credentials required.
 metadata:
   author: "vincvan"
-  version: "0.4.1"
+  version: "0.4.2"
   repository: "https://github.com/vincvan/defend-and-log"
 allowed-tools: Read Grep Glob
 ---
@@ -122,4 +122,4 @@ Present findings in this exact order:
 5. **Read-Only Live Verification Commands**: Start from `references/*.md` templates and tailor strictly read-only CLI commands to every deployed trail, stage/ALB WAF attachment, log group, bucket (retention + lock state), org/folder sink, IAM audit config, subscription/workspace, or queue/DLQ in the repo — verifying actual delivery/status (`get-trail-status`, `get-web-acl-for-resource`, `buckets describe`, org-level `sinks list`/`get-iam-policy`), not just resource existence. Use verified exact CLI flags (e.g., AWS CLI pagination `--max-items`, not `--limit`; GCP `gcloud logging sinks describe _Default`, not non-existent `gcloud logging exclusions list`).
 6. **Ready-to-Apply Diffs**: Minimal patches matching the repo's exact resource names and style (ask before editing).
 7. **Opt-In PR Audit Receipt** *(optional — offer at the end, never insert automatically)*:
-   > **Defend & Log Audit** (`v0.4.1`, read-only/offline): `<N>` confirmed gaps (`<X>` high), `<M>` pending live verification. Scope: `<clouds / IaC roots>`.
+   > **Defend & Log Audit** (`v0.4.2`, read-only/offline): `<N>` confirmed gaps (`<X>` high), `<M>` pending live verification. Scope: `<clouds / IaC roots>`.

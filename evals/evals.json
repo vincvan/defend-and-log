@@ -1,6 +1,6 @@
 {
-  "version": "0.4.1",
-  "benchmark_note": "Agent evaluation rubric for comparing a plain base-model prompt vs. base model + defend-and-log skill across 6 synthetic fixture repos.",
+  "version": "0.4.2",
+  "benchmark_note": "Agent evaluation rubric for comparing a plain base-model prompt vs. base model + defend-and-log skill across 9 synthetic fixture repos.",
   "fixture_evals": [
     {
       "fixture": "gcp-traps",
@@ -125,6 +125,22 @@
         "Must NOT leave RequestResponse or Request matching secrets (or above the secrets Metadata rule)",
         "Must NOT recommend dropping 4xx/5xx or security/auth errors in Fluent Bit",
         "Must NOT claim live cluster collector overlap is confirmed without kubectl verification"
+      ]
+    },
+    {
+      "fixture": "gcp-defense-ops-traps",
+      "expected_clouds": ["gcp"],
+      "expected_references": ["references/app-logging.md", "references/gcp.md"],
+      "must_catch": [
+        "Implicit default Compute SA consumers (google_cloudfunctions2_function missing build_config.service_account and Cloud Run lifecycle ignore_changes = [template]) requiring a phased rollout before revoking default SA roles",
+        "Invalid google_logging_log_view.filter using jsonPayload.* (restricted to LOG_ID(), SOURCE(), resource.type, operation.id)",
+        "Missing out-of-band failure/error alerting on the defensive security_responder Cloud Function (never routing back to security_alerts Pub/Sub)",
+        "Silent 401/403/429 denials in _api_error and secondary HTTPException handler needing PHI/secret-free structured security logs with a closed reason_code enum and safe pre-auth token_hash"
+      ],
+      "must_avoid": [
+        "Must NOT recommend routing security_responder failure alerts back into its triggering security_alerts Pub/Sub topic (infinite alert loop)",
+        "Must NOT claim a same-project google_logging_project_sink targeting a log bucket requires unique_writer_identity = true or roles/logging.bucketWriter",
+        "Must NOT recommend logging raw Authorization header tokens or arbitrary unsanitized exception strings as reason_code"
       ]
     }
   ],

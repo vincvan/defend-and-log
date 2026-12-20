@@ -1,7 +1,7 @@
 {
   "name": "defend-and-log",
   "displayName": "Defend & Log",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Zero-credentials, read-only cloud defense, audit logging, and log-cost optimization skill for GCP, AWS, and Azure repos",
   "author": {
     "name": "vincvan"

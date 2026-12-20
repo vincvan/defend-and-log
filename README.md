@@ -4,7 +4,7 @@ Pure read-only Agent Skill that audits Terraform, OpenTofu, Bicep, CDK, Pulumi, 
 
 ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 ![Pure Read-Only: Zero Scripts](https://img.shields.io/badge/tools-Read%20%7C%20Grep%20%7C%20Glob-brightgreen.svg)
-![Version: v0.4.1](https://img.shields.io/badge/version-v0.4.1-informational.svg)
+![Version: v0.4.2](https://img.shields.io/badge/version-v0.4.2-informational.svg)
 
 > **Blinded A/B vs. plain `gpt-6.3-astra`** ([11 repos incl. 3 unseen AWS/GCP/Azure OSS repos](#blinded-ab-benchmark-gpt-63-astra)): **8W / 3T / 0L** (DeepSeek judge) · **100% `must_avoid`** · **150/150 valid citations** · **42% faster** · **43% fewer output tokens**
 
@@ -71,7 +71,7 @@ npx skills add vincvan/defend-and-log
 Pinned copy-mode install (note: Git tags are mutable if force-pushed; use `@<40-char-commit-sha>` for strict immutability):
 
 ```bash
-npx skills add vincvan/defend-and-log@v0.4.1 --copy
+npx skills add vincvan/defend-and-log@v0.4.2 --copy
 ```
 
 <details>
@@ -146,12 +146,12 @@ Token estimates use a `chars / 4` heuristic (not an exact model tokenizer). Tier
 | Component | When Loaded | Measured Size | Est. Tokens (`chars/4`) |
 | --- | --- | --- | --- |
 | Tier 1: `name` + `description` | Always (passive) | 396 chars (`name`: 14, `description`: 382) | ~99 |
-| Tier 2: `SKILL.md` | On trigger | 122 lines / 1,603 words / 12,296 chars | ~3,074 |
-| Tier 3: `references/app-logging.md` | Backend code detected | 111 lines / 636 words / 5,273 chars | ~1,318 |
+| Tier 2: `SKILL.md` | On trigger | 125 lines / 1,772 words / 13,503 chars | ~3,376 |
+| Tier 3: `references/app-logging.md` | Backend code detected | 117 lines / 742 words / 6,122 chars | ~1,530 |
 | Tier 3: `references/aws.md` | AWS detected | 184 lines / 1,287 words / 11,162 chars | ~2,790 |
 | Tier 3: `references/azure.md` | Azure detected | 116 lines / 830 words / 7,350 chars | ~1,838 |
 | Tier 3: `references/cloudflare.md` | Cloudflare IaC / Wrangler detected | 109 lines / 642 words / 5,524 chars | ~1,381 |
-| Tier 3: `references/gcp.md` | GCP detected | 125 lines / 1,085 words / 9,342 chars | ~2,336 |
+| Tier 3: `references/gcp.md` | GCP detected | 128 lines / 1,294 words / 11,052 chars | ~2,763 |
 | Tier 3: `references/kubernetes.md` | Kubernetes / Helm / collector detected | 99 lines / 614 words / 5,453 chars | ~1,363 |
 
 ---
@@ -164,7 +164,7 @@ Run the spec compliance, reference safety, manifest sync, privacy, and rubric in
 python3 -m unittest discover -s evals -v
 ```
 
-**Important distinction:** `evals/test_skill.py` validates packaging, frontmatter, reference guardrails, privacy, and manifest structure — it is *not* an LLM accuracy benchmark. `evals/evals.json` provides the 6-fixture evaluation rubric (`must_catch` / `must_avoid`) and 18 trigger queries (10 should-trigger / 8 should-not-trigger) for evaluating a plain base-model prompt against the base model + `defend-and-log`.
+**Important distinction:** `evals/test_skill.py` validates packaging, frontmatter, reference guardrails, privacy, and manifest structure — it is *not* an LLM accuracy benchmark. `evals/evals.json` provides the 9-fixture evaluation rubric (`must_catch` / `must_avoid`) and 18 trigger queries (10 should-trigger / 8 should-not-trigger) for evaluating a plain base-model prompt against the base model + `defend-and-log`.
 
 ---
 
@@ -201,7 +201,7 @@ Isolated `/tmp` copies of **11 targets** (8 synthetic fixtures in `evals/fixture
 - Does **not** replace SAST/CVE/secret scanners (Semgrep, Trivy, Gitleaks) or deterministic single-resource IaC linters (Checkov, tfsec).
 - Does **not** replace live CSPM (Prowler, Wiz) or runtime SIEM/EDR (GuardDuty, SCC, Sentinel).
 - Does **not** run cloud CLIs or query live billing APIs automatically.
-- Reference depth today is deepest for Terraform/OpenTofu, Azure Bicep, Python, Node/TS, and Go; dedicated Cloudflare, K8s audit-policy, and data-warehouse packs are listed in [GOOD_FIRST_RULES.md](GOOD_FIRST_RULES.md).
+- Reference depth today is deepest for Terraform/OpenTofu, Azure Bicep, Python, Node/TS, and Go; additional data-warehouse, SaaS, and collector packs (Snowflake/BigQuery, Vercel/Supabase, Datadog/OTel) are listed in [GOOD_FIRST_RULES.md](GOOD_FIRST_RULES.md).
 
 ## License
 

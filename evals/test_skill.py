@@ -73,7 +73,7 @@ class TestSkillSpecAndTrust(unittest.TestCase):
         self.assertLessEqual(len(fm["description"]), 450)
         self.assertGreater(len(fm["description"]), 40)
         self.assertEqual(fm["license"], "Apache-2.0")
-        self.assertIn('version: "0.4.1"', fm["metadata"])
+        self.assertIn('version: "0.4.2"', fm["metadata"])
         self.assertEqual(fm["allowed-tools"], "Read Grep Glob")
 
         line_count = len(text.splitlines())
@@ -160,14 +160,14 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
     def test_manifests_valid_and_synced(self) -> None:
         claude_mp = json.loads((REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
         self.assertIn("$schema", claude_mp)
-        self.assertEqual(claude_mp["plugins"][0]["version"], "0.4.1")
+        self.assertEqual(claude_mp["plugins"][0]["version"], "0.4.2")
         self.assertEqual(claude_mp["plugins"][0]["source"], "./")
         self.assertFalse(claude_mp["plugins"][0]["strict"])
         for rel in claude_mp["plugins"][0]["skills"]:
             self.assertTrue((REPO_ROOT / rel / "SKILL.md").is_file())
 
         cursor_plugin = json.loads((REPO_ROOT / ".cursor-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(cursor_plugin["version"], "0.4.1")
+        self.assertEqual(cursor_plugin["version"], "0.4.2")
         self.assertEqual(cursor_plugin["license"], "Apache-2.0")
 
         cursor_mp = json.loads((REPO_ROOT / ".cursor-plugin" / "marketplace.json").read_text(encoding="utf-8"))
@@ -175,7 +175,7 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
         self.assertNotIn("skills", cursor_mp["plugins"][0])
 
         gemini = json.loads((REPO_ROOT / "gemini-extension.json").read_text(encoding="utf-8"))
-        self.assertEqual(gemini["version"], "0.4.1")
+        self.assertEqual(gemini["version"], "0.4.2")
         self.assertNotIn("skills", gemini)
 
     def test_no_personal_email_or_env_files(self) -> None:
@@ -197,8 +197,8 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
 
     def test_eval_rubric_integrity(self) -> None:
         evals = json.loads(EVALS_JSON.read_text(encoding="utf-8"))
-        self.assertEqual(evals["version"], "0.4.1")
-        self.assertGreaterEqual(len(evals["fixture_evals"]), 6)
+        self.assertEqual(evals["version"], "0.4.2")
+        self.assertGreaterEqual(len(evals["fixture_evals"]), 9)
         for case in evals["fixture_evals"]:
             self.assertTrue((FIXTURES_DIR / case["fixture"]).is_dir(), f"Missing fixture: {case['fixture']}")
             self.assertGreater(len(case["must_catch"]), 0)
