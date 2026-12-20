@@ -7,6 +7,7 @@
   },
   "homepage": "https://github.com/vincvan/defend-and-log",
   "repository": "https://github.com/vincvan/defend-and-log",
+  "privacyPolicyUrl": "https://github.com/vincvan/defend-and-log/blob/main/PRIVACY.md",
   "license": "Apache-2.0",
   "keywords": [
     "cloud-security",

@@ -132,7 +132,7 @@ Installs to the universal `.agents/skills/defend-and-log/` path.
 
 ## Security, Trust Model & Measured Context Bill
 
-See [SECURITY.md](SECURITY.md) for the full trust policy. Highlights:
+See [SECURITY.md](SECURITY.md) for the full trust policy and [PRIVACY.md](PRIVACY.md) for the privacy policy. Highlights:
 - **`allowed-tools: Read Grep Glob` (or read-only local inspection on shell-backed harnesses like Codex CLI)** — zero executable scripts, zero repo script execution, zero dependencies, zero outbound network calls.
 - **Explicit untrusted-input boundary** — target repository files, comments, and strings are treated strictly as untrusted data.
 - **Read-only by default** — never modifies repository files without explicit human confirmation.

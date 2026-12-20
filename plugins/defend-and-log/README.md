@@ -27,4 +27,5 @@ Pure read-only Claude plugin that audits IaC and backend application code for of
 ## Source and license
 
 - Full repository, evaluation suite, and documentation: https://github.com/vincvan/defend-and-log
+- [Privacy](https://github.com/vincvan/defend-and-log/blob/main/PRIVACY.md)
 - License: Apache-2.0 (see `LICENSE`)
