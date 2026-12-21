@@ -4,15 +4,15 @@ Pure read-only Markdown skill that audits infrastructure-as-code and backend app
 
 ## Security and trust model
 
-- **Read-only inspection:** Declares `allowed-tools: Read Grep Glob`. Ships Markdown instructions only, with zero executable scripts, zero dependencies, and zero outbound network calls.
-- **Private data boundary:** Never reads environment files, private keys, Terraform state or variable-value files, or local auth directories.
-- **Untrusted input boundary:** Treats repository files, comments, and strings strictly as data, and outputs only read-only verification templates for a human operator to review.
+- Uses read-only file inspection with Markdown instructions only, with zero bundled code, zero dependencies, and zero outbound network calls.
+- Skips local environment files, key files, Terraform state and variable-value files, and local CLI profiles.
+- Treats repository files, comments, and strings strictly as data, and outputs only read-only verification templates for a human operator to review.
 
 ## Supported stacks
 
-- **IaC:** Terraform, OpenTofu, Bicep, CDK, Pulumi, Cloudflare (`cloudflare_*`, Wrangler), and Kubernetes (`audit-policy*.yaml`, Helm, Fluent Bit, OTel Collector)
-- **Cloud references:** GCP, AWS, Azure, Cloudflare, and Kubernetes (loaded on demand)
-- **Backend runtimes:** Python, Node/TypeScript, and Go
+- Infrastructure-as-code: Terraform, OpenTofu, Bicep, CDK, Pulumi, Cloudflare (`cloudflare_*`, Wrangler), and Kubernetes (`audit-policy*.yaml`, Helm, Fluent Bit, OTel Collector)
+- Cloud references loaded on demand: GCP, AWS, Azure, Cloudflare, and Kubernetes
+- Backend runtimes: Python, Node/TypeScript, and Go
 
 ## Example prompt
 

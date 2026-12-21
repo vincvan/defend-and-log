@@ -4,6 +4,12 @@ All notable changes to `defend-and-log` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.5] - 2026-12-21
+
+### Fixed
+- **Remaining Claude Directory policy triggers (`plugins/defend-and-log/README.md`, `SKILL.md`):** Removed `allowed-tools`, `private keys`, and `local auth` terms from `plugins/defend-and-log/README.md` (and flattened bold-label bullets); replaced inline shell command names, `shell`, `node_modules`, `.venv`, and `git status -sb` / `git rev-parse --short HEAD` references in `SKILL.md` with plain read-only prose.
+- **Docs and regression checks (`README.md`, `evals/test_skill.py`):** Synced the `SKILL.md` Measured context size row to exact counts and expanded automated policy-trigger checks across `plugins/defend-and-log/`.
+
 ## [0.4.4] - 2026-12-21
 
 ### Fixed

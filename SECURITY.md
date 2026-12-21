@@ -20,7 +20,7 @@
 For reproducible installs, pin to a release tag (note: Git tags are mutable if force-pushed):
 
 ```bash
-npx skills add vincvan/defend-and-log@v0.4.4 --copy
+npx skills add vincvan/defend-and-log@v0.4.5 --copy
 ```
 
 For strict immutability, pin to a full 40-character commit SHA:
