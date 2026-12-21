@@ -4,6 +4,12 @@ All notable changes to `defend-and-log` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.4] - 2026-12-21
+
+### Fixed
+- **Claude Directory policy triggers (`plugins/defend-and-log/README.md`, `SKILL.md`, `references/cloudflare.md`):** Replaced `curl`, `npx`, and API URLs in `references/cloudflare.md` with read-only REST endpoint and `wrangler` templates; removed `package managers`, `git fetch`/`pull`/`checkout`, and the frontmatter `repository` URL from `SKILL.md`; removed `install`, `hooks`, `MCP`, and `credential` trigger terms from `plugins/defend-and-log/README.md`.
+- **Regression checks (`evals/test_skill.py`):** Added automated checks to prevent reintroducing policy-scanner trigger strings inside `plugins/defend-and-log/`.
+
 ## [0.4.3] - 2026-12-20
 
 ### Added

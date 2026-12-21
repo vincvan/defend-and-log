@@ -87,23 +87,20 @@ enabled = true
 head_sampling_rate = 0.05
 ```
 
-## 4. Read-Only Live Verification Command Templates
+## 4. Read-Only Live Verification Templates
 
-Strictly read-only (`GET` / `list`) templates for a human operator to run manually (replace `YOUR_CLOUDFLARE_API_TOKEN` manually outside repo files):
+Present these for the human operator to run manually using the Cloudflare dashboard, read-only API client (with a read-only token kept outside repo files), or local Wrangler CLI:
 
-```bash
-# Zone rulesets (WAF managed rules, custom rules, rate limits)
-curl -sS -H "Authorization: Bearer YOUR_CLOUDFLARE_API_TOKEN" \
-  "https://api.cloudflare.com/client/v4/zones/<ZONE_ID>/rulesets"
+```text
+# Active WAF / custom / rate-limit rulesets on a zone (read-only REST API)
+GET /client/v4/zones/<ZONE_ID>/rulesets
 
-# Active Logpush jobs, filters, and output options
-curl -sS -H "Authorization: Bearer YOUR_CLOUDFLARE_API_TOKEN" \
-  "https://api.cloudflare.com/client/v4/zones/<ZONE_ID>/logpush/jobs"
+# Active Logpush jobs, datasets, filters, and output_options (read-only REST API)
+GET /client/v4/zones/<ZONE_ID>/logpush/jobs
 
-# DNS proxy status (proxied vs DNS-only bypass)
-curl -sS -H "Authorization: Bearer YOUR_CLOUDFLARE_API_TOKEN" \
-  "https://api.cloudflare.com/client/v4/zones/<ZONE_ID>/dns_records?per_page=100"
+# Proxied DNS records to confirm public edge coverage (read-only REST API)
+GET /client/v4/zones/<ZONE_ID>/dns_records?per_page=100
 
-# Recent Worker deployments
-npx wrangler deployments list
+# Deployed Workers versions and observability settings (local Wrangler CLI, read-only)
+wrangler deployments list
 ```

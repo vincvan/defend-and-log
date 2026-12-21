@@ -73,7 +73,7 @@ class TestSkillSpecAndTrust(unittest.TestCase):
         self.assertLessEqual(len(fm["description"]), 450)
         self.assertGreater(len(fm["description"]), 40)
         self.assertEqual(fm["license"], "Apache-2.0")
-        self.assertIn('version: "0.4.3"', fm["metadata"])
+        self.assertIn('version: "0.4.4"', fm["metadata"])
         self.assertEqual(fm["allowed-tools"], "Read Grep Glob")
 
         line_count = len(text.splitlines())
@@ -160,7 +160,7 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
     def test_manifests_valid_and_synced(self) -> None:
         claude_mp = json.loads((REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
         self.assertIn("$schema", claude_mp)
-        self.assertEqual(claude_mp["plugins"][0]["version"], "0.4.3")
+        self.assertEqual(claude_mp["plugins"][0]["version"], "0.4.4")
         self.assertEqual(claude_mp["plugins"][0]["source"], "./plugins/defend-and-log")
         self.assertNotIn("strict", claude_mp["plugins"][0])
         self.assertNotIn("skills", claude_mp["plugins"][0])
@@ -168,12 +168,12 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
         plugin_dir = REPO_ROOT / "plugins" / "defend-and-log"
         claude_plugin = json.loads((plugin_dir / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(claude_plugin["name"], "defend-and-log")
-        self.assertEqual(claude_plugin["version"], "0.4.3")
+        self.assertEqual(claude_plugin["version"], "0.4.4")
         self.assertEqual(claude_plugin["license"], "Apache-2.0")
         self.assertIn("skills", claude_plugin)
 
         cursor_plugin = json.loads((REPO_ROOT / ".cursor-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(cursor_plugin["version"], "0.4.3")
+        self.assertEqual(cursor_plugin["version"], "0.4.4")
         self.assertEqual(cursor_plugin["license"], "Apache-2.0")
 
         cursor_mp = json.loads((REPO_ROOT / ".cursor-plugin" / "marketplace.json").read_text(encoding="utf-8"))
@@ -181,7 +181,7 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
         self.assertNotIn("skills", cursor_mp["plugins"][0])
 
         gemini = json.loads((REPO_ROOT / "gemini-extension.json").read_text(encoding="utf-8"))
-        self.assertEqual(gemini["version"], "0.4.3")
+        self.assertEqual(gemini["version"], "0.4.4")
         self.assertNotIn("skills", gemini)
 
     def test_claude_directory_plugin_bundle_clean_and_synced(self) -> None:
@@ -224,6 +224,16 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
             self.assertNotIn("$CLOUDFLARE_API_TOKEN", text, f"Env token placeholder found in {p}")
         self.assertLess(non_image_bytes, 500 * 1024)
 
+        for p in plugin_skill_dir.rglob("*.md"):
+            skill_text = p.read_text(encoding="utf-8")
+            lower_text = skill_text.lower()
+            for banned in ("curl ", "npx ", "git fetch", "git pull", "package managers", "https://"):
+                self.assertNotIn(banned, lower_text, f"Policy trigger {banned!r} found in {p}")
+
+        plugin_readme = (plugin_dir / "README.md").read_text(encoding="utf-8").lower()
+        for banned in ("install", "hooks", "mcp"):
+            self.assertNotIn(banned, plugin_readme, f"Policy trigger {banned!r} found in plugin README")
+
         icon_path = plugin_dir / ".claude-plugin" / "icon.png"
         self.assertTrue(icon_path.is_file(), "Missing .claude-plugin/icon.png")
         icon_bytes = icon_path.read_bytes()
@@ -255,7 +265,7 @@ class TestManifestsPrivacyAndRubric(unittest.TestCase):
 
     def test_eval_rubric_integrity(self) -> None:
         evals = json.loads(EVALS_JSON.read_text(encoding="utf-8"))
-        self.assertEqual(evals["version"], "0.4.3")
+        self.assertEqual(evals["version"], "0.4.4")
         self.assertGreaterEqual(len(evals["fixture_evals"]), 9)
         for case in evals["fixture_evals"]:
             self.assertTrue((FIXTURES_DIR / case["fixture"]).is_dir(), f"Missing fixture: {case['fixture']}")

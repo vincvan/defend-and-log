@@ -1,6 +1,6 @@
 {
   "name": "defend-and-log",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Pure read-only audit skill for off-by-default cloud audit logs, native defense gaps, and log spend across GCP, AWS, Azure, Cloudflare, and Kubernetes.",
   "author": {
     "name": "vincvan"

@@ -4,7 +4,7 @@ A read-only skill for AI coding agents that finds missing cloud audit logs, weak
 
 ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 ![Pure Read-Only: Zero Scripts](https://img.shields.io/badge/tools-Read%20%7C%20Grep%20%7C%20Glob-brightgreen.svg)
-![Version: v0.4.3](https://img.shields.io/badge/version-v0.4.3-informational.svg)
+![Version: v0.4.4](https://img.shields.io/badge/version-v0.4.4-informational.svg)
 [![skills.sh](https://img.shields.io/badge/skills.sh-Gen%20%7C%20Socket%20%7C%20Snyk%20Pass-brightgreen.svg)](https://www.skills.sh/vincvan/defend-and-log/defend-and-log)
 
 > **Blinded benchmark vs. plain `gpt-6.3-astra`** ([11 repos](#benchmark-results)): **8 wins, 3 ties, 0 losses** (DeepSeek judge) · **150/150 valid `file:line` citations** · **42% faster** · **43% fewer output tokens**
@@ -68,7 +68,7 @@ npx skills add vincvan/defend-and-log
 Pinned copy install (use `@<40-char-commit-sha>` instead of a tag for strict immutability):
 
 ```bash
-npx skills add vincvan/defend-and-log@v0.4.3 --copy
+npx skills add vincvan/defend-and-log@v0.4.4 --copy
 ```
 
 <details>
@@ -151,11 +151,11 @@ Token estimates use a `chars / 4` heuristic. Provider references load only when 
 | File | When loaded | Size | Est. tokens (`chars/4`) |
 | --- | --- | --- | --- |
 | Frontmatter (`name` + `description`) | Always | 396 chars (`name`: 14, `description`: 382) | ~99 |
-| `SKILL.md` | On trigger | 125 lines / 1,772 words / 13,503 chars | ~3,376 |
+| `SKILL.md` | On trigger | 124 lines / 1,768 words / 13,435 chars | ~3,359 |
 | `references/app-logging.md` | Backend code detected | 117 lines / 742 words / 6,122 chars | ~1,530 |
 | `references/aws.md` | AWS detected | 184 lines / 1,287 words / 11,162 chars | ~2,790 |
 | `references/azure.md` | Azure detected | 116 lines / 830 words / 7,350 chars | ~1,838 |
-| `references/cloudflare.md` | Cloudflare detected | 109 lines / 643 words / 5,553 chars | ~1,388 |
+| `references/cloudflare.md` | Cloudflare detected | 106 lines / 650 words / 5,429 chars | ~1,357 |
 | `references/gcp.md` | GCP detected | 128 lines / 1,294 words / 11,052 chars | ~2,763 |
 | `references/kubernetes.md` | Kubernetes detected | 99 lines / 614 words / 5,453 chars | ~1,363 |
 
